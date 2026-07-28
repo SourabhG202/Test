@@ -46,7 +46,7 @@ permissions:
   contents: write
 
 jobs:
-  export:
+  export-solution:
     runs-on: windows-latest
 
     steps:
@@ -62,18 +62,20 @@ jobs:
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
           environment-url: https://org152fffa6.crm8.dynamics.com
-          app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
+           app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
           client-secret: g_E8Q~ft9GO7r7u6lBvQLcs3Pm9_K3Ha-1v6gbYx
           tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
+
           solution-name: CICD
           solution-output-file: solution.zip
           managed: false
+          overwrite: true
 
-      - name: Verify PAC CLI
+      - name: Show PAC CLI Path
         shell: pwsh
         run: |
-          Write-Host "PAC Path: $env:POWERPLATFORMTOOLS_PACPATH"
-          & "$env:POWERPLATFORMTOOLS_PACPATH" --version
+          Write-Host "PAC Path:"
+          Write-Host $env:POWERPLATFORMTOOLS_PACPATH
 
       - name: Create Solution Folder
         shell: pwsh
@@ -86,9 +88,11 @@ jobs:
           & "$env:POWERPLATFORMTOOLS_PACPATH" solution unpack `
             --zipfile solution.zip `
             --folder Solutions/CICD `
-            --packagetype Unmanaged
+            --packagetype Unmanaged `
+            --allowDelete yes
 
       - name: Configure Git
+        shell: pwsh
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
@@ -98,7 +102,9 @@ jobs:
         run: |
           git add .
 
-          if (git diff --cached --quiet) {
+          $changes = git status --porcelain
+
+          if ([string]::IsNullOrWhiteSpace($changes)) {
             Write-Host "No changes detected."
           }
           else {
