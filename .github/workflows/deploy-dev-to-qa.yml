@@ -1,15 +1,59 @@
-name: Deploy Solution Dev to QA
+# name: Deploy Solution Dev to QA
+
+# on:
+#   workflow_dispatch:
+
+# jobs:
+#   deploy:
+#     runs-on: windows-latest
+
+#     steps:
+#       - name: Checkout
+#         uses: actions/checkout@v4
+
+#       - name: Install Power Platform CLI
+#         uses: microsoft/powerplatform-actions/actions-install@v1
+
+#       - name: Export Solution
+#         uses: microsoft/powerplatform-actions/export-solution@v1
+#         with:
+#           environment-url: https://org152fffa6.crm8.dynamics.com
+#           app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
+#           client-secret: g_E8Q~ft9GO7r7u6lBvQLcs3Pm9_K3Ha-1v6gbYx
+#           tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
+#           solution-name: CICD
+#           solution-output-file: solution.zip
+#           managed: false
+
+#       - name: Import Solution
+#         uses: microsoft/powerplatform-actions/import-solution@v1
+#         with:
+#           environment-url: https://orge8ba0d14.crm8.dynamics.com
+#           app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
+#           client-secret: g_E8Q~ft9GO7r7u6lBvQLcs3Pm9_K3Ha-1v6gbYx
+#           tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
+#           solution-file: solution.zip
+#           publish-changes: true
+#           force-overwrite: true
+
+
+name: Export and Commit Solution
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  deploy:
+  export:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install Power Platform CLI
         uses: microsoft/powerplatform-actions/actions-install@v1
@@ -19,19 +63,34 @@ jobs:
         with:
           environment-url: https://org152fffa6.crm8.dynamics.com
           app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
-          client-secret: g_E8Q~ft9GO7r7u6lBvQLcs3Pm9_K3Ha-1v6gbYx
+          client-secret: YOUR_CLIENT_SECRET
           tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
+
           solution-name: CICD
           solution-output-file: solution.zip
           managed: false
 
-      - name: Import Solution
-        uses: microsoft/powerplatform-actions/import-solution@v1
-        with:
-          environment-url: https://orge8ba0d14.crm8.dynamics.com
-          app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
-          client-secret: g_E8Q~ft9GO7r7u6lBvQLcs3Pm9_K3Ha-1v6gbYx
-          tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
-          solution-file: solution.zip
-          publish-changes: true
-          force-overwrite: true
+      - name: Unpack Solution
+        shell: pwsh
+        run: |
+          pac solution unpack `
+            --zipfile solution.zip `
+            --folder Solutions/CICD `
+            --packagetype Unmanaged
+
+      - name: Configure Git
+        run: |
+          git config --global user.email "github-actions@github.com"
+          git config --global user.name "GitHub Actions"
+
+      - name: Commit Changes
+        shell: pwsh
+        run: |
+          git add .
+          if (git diff --cached --quiet) {
+            Write-Host "No changes detected."
+          }
+          else {
+            git commit -m "Export Power Platform solution"
+            git push origin main
+          }
