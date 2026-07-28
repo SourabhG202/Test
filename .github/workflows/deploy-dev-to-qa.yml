@@ -88,7 +88,7 @@ jobs:
             --zipfile solution.zip `
             --folder Solutions/CICD `
             --packagetype Unmanaged `
-            --allowDelete yes
+            --allowDelete true
 
       - name: Configure Git
         shell: pwsh
