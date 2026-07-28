@@ -65,32 +65,43 @@ jobs:
           app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
           client-secret: g_E8Q~ft9GO7r7u6lBvQLcs3Pm9_K3Ha-1v6gbYx
           tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
-
           solution-name: CICD
           solution-output-file: solution.zip
           managed: false
 
+      - name: Verify PAC CLI
+        shell: pwsh
+        run: |
+          Write-Host "PAC Path: $env:POWERPLATFORMTOOLS_PACPATH"
+          & "$env:POWERPLATFORMTOOLS_PACPATH" --version
+
+      - name: Create Solution Folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path Solutions/CICD
+
       - name: Unpack Solution
         shell: pwsh
         run: |
-          pac solution unpack `
+          & "$env:POWERPLATFORMTOOLS_PACPATH" solution unpack `
             --zipfile solution.zip `
             --folder Solutions/CICD `
             --packagetype Unmanaged
 
       - name: Configure Git
         run: |
-          git config --global user.email "github-actions@github.com"
-          git config --global user.name "GitHub Actions"
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
 
       - name: Commit Changes
         shell: pwsh
         run: |
           git add .
+
           if (git diff --cached --quiet) {
             Write-Host "No changes detected."
           }
           else {
-            git commit -m "Export Power Platform solution"
+            git commit -m "Export Power Platform Solution"
             git push origin main
           }
