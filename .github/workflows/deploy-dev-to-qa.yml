@@ -61,7 +61,7 @@ jobs:
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
           environment-url: https://org152fffa6.crm8.dynamics.com
-           app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
+          app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
           client-secret: g_E8Q~ft9GO7r7u6lBvQLcs3Pm9_K3Ha-1v6gbYx
           tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
 
