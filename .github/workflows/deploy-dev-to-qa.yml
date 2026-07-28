@@ -11,10 +11,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Power Platform Tools
+      - name: Install Power Platform CLI
         uses: microsoft/powerplatform-actions/actions-install@v1
 
-      - name: Export Solution from Source
+      - name: Export Solution
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
           environment-url: https://org152fffa6.crm8.dynamics.com
@@ -25,16 +25,13 @@ jobs:
           solution-output-file: solution.zip
           managed: false
 
-      - name: Import Solution to Target
+      - name: Import Solution
         uses: microsoft/powerplatform-actions/import-solution@v1
         with:
           environment-url: https://orge8ba0d14.crm8.dynamics.com
           app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
-          client-secret: YOUR_CLIENT_SECRET
+          client-secret: g_E8Q~ft9GO7r7u6lBvQLcs3Pm9_K3Ha-1v6gbYx
           tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
           solution-file: solution.zip
           publish-changes: true
-          overwrite-unmanaged-customizations: true
-
-      - name: Done
-        run: echo "Deployment completed successfully."
+          force-overwrite: true
