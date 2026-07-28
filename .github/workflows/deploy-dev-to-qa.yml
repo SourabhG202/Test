@@ -1,17 +1,59 @@
-name: Test Workflow
+name: Deploy Solution Dev to QA
 
 on:
   workflow_dispatch:
 
 jobs:
-  test:
+  deploy:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout
+
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Say Hello
-        run: |
-          echo "GitHub Actions is working!"
-          echo "Runner OS: $RUNNER_OS"
+      - name: Install Power Platform CLI
+        uses: microsoft/powerplatform-actions/actions-install@v1
+
+      - name: Authenticate to Source Environment
+        uses: microsoft/powerplatform-actions/authenticate@v1
+        with:
+          environment-url: https://org152fffa6.crm8.dynamics.com
+          app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
+          client-secret: YOUR_CLIENT_SECRET
+          tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
+
+      - name: Export Solution
+        uses: microsoft/powerplatform-actions/export-solution@v1
+        with:
+          environment-url: https://org152fffa6.crm8.dynamics.com
+          app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
+          client-secret: YOUR_CLIENT_SECRET
+          tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
+
+          solution-name: YOUR_SOLUTION_UNIQUE_NAME
+          solution-output-file: ./solution.zip
+          managed: false
+
+      - name: Authenticate to Target Environment
+        uses: microsoft/powerplatform-actions/authenticate@v1
+        with:
+          environment-url: https://orge8ba0d14.crm8.dynamics.com
+          app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
+          client-secret: g_E8Q~ft9GO7r7u6lBvQLcs3Pm9_K3Ha-1v6gbYx
+          tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
+
+      - name: Import Solution
+        uses: microsoft/powerplatform-actions/import-solution@v1
+        with:
+          environment-url: https://orge8ba0d14.crm8.dynamics.com
+          app-id: 4eef9315-7283-45b8-af6a-bf671e574d79
+          client-secret: YOUR_CLIENT_SECRET
+          tenant-id: 307babc3-cd14-4864-b8f3-f045aead35ba
+
+          solution-file: ./solution.zip
+          publish-changes: true
+          overwrite-unmanaged-customizations: true
+
+      - name: Deployment Completed
+        run: echo "Deployment completed successfully."
