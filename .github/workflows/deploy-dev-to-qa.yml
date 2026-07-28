@@ -36,7 +36,6 @@
 #           publish-changes: true
 #           force-overwrite: true
 
-
 name: Export and Commit Solution
 
 on:
